@@ -1,6 +1,6 @@
 # 年会抽奖系统
 
-> **下载地址**：[GitHub Release v1.1.0 · AnnualLottery_Setup_v1.1.0.exe](https://github.com/amygoTV/AnnualLottery/releases/download/v1.1.0/AnnualLottery_Setup_v1.1.0.exe)（66.7 MB，内置全部依赖，双击安装即用）
+> **下载地址**：[GitHub Release v1.2.0 · AnnualLottery_Setup_v1.2.0.exe](https://github.com/amygoTV/AnnualLottery/releases/download/v1.2.0/AnnualLottery_Setup_v1.2.0.exe)（66.7 MB，内置全部依赖，双击安装即用）
 > **源码仓库**：https://github.com/amygoTV/AnnualLottery
 
 本地单机运行的年会现场抽奖软件，基于 **.NET 8 + WPF + SQLite**，不依赖任何在线服务。
@@ -15,11 +15,11 @@
 | --- | --- |
 | 操作系统 | Windows 10/11 64 位（**目标电脑无需安装 .NET 运行时，无需联网下载任何依赖**） |
 | 开发 SDK | .NET 8 SDK（仅构建源码时需要） |
-| 运行方式 | 运行安装包 `安装包\年会抽奖系统_Setup_v1.1.0.exe` 安装后启动，或直接运行 `发布\年会抽奖系统\年会抽奖系统.exe`，或用 VS 2022 / VS Code 打开 `年会抽奖系统.sln` 按 F5 |
+| 运行方式 | 运行安装包 `安装包\年会抽奖系统_Setup_v1.2.0.exe` 安装后启动，或直接运行 `发布\年会抽奖系统\年会抽奖系统.exe`，或用 VS 2022 / VS Code 打开 `年会抽奖系统.sln` 按 F5 |
 
 **推荐安装（NSIS 单文件安装向导，零依赖）**：
 ```
-安装包\年会抽奖系统_Setup_v1.1.0.exe
+安装包\年会抽奖系统_Setup_v1.2.0.exe
 ```
 默认安装目录 `C:\Program Files\年会抽奖系统`，自动创建运行时目录、桌面与开始菜单快捷方式，安装完成页可勾选「阅读使用手册（图文 HTML）」打开 `使用手册.html`；卸载时彻底清空安装目录及全部生成数据（请先备份）。
 
@@ -56,7 +56,7 @@ dotnet add package CsvHelper --version 33.1.0
 ├── 使用手册.html                          图文并茂的单文件 HTML 操作手册（安装到程序目录）
 ├── 安装脚本.nsi                           NSIS 单文件安装向导脚本（默认 C:\Program Files\年会抽奖系统）
 ├── 安装脚本.iss                           Inno Setup 备选安装包脚本
-├── 安装包\年会抽奖系统_Setup_v1.1.0.exe    NSIS 安装包（内置全部依赖与图标）
+├── 安装包\年会抽奖系统_Setup_v1.2.0.exe    NSIS 安装包（内置全部依赖与图标）
 ├── 发布\年会抽奖系统\                     自包含单文件发布（年会抽奖系统.exe + 图标 + 运行时目录）
 └── 年会抽奖系统/
     ├── 年会抽奖系统.csproj                 项目配置（AssemblyName=年会抽奖系统、内嵌应用图标、构建即建目录）
@@ -76,6 +76,7 @@ dotnet add package CsvHelper --version 33.1.0
     │   ├── UiScaleHelper.cs                多分辨率等比缩放：按屏幕工作区计算窗口尺寸
     │   ├── WinnerCsvService.cs             中奖结果实时 CSV 输出（开奖/弃奖/重抽/重置/恢复即刷新）
     │   ├── WhiteBackgroundRemover.cs       奖品白底图自动抠底、边缘羽化与透明留白裁切
+    │   ├── UpdateService.cs                GitHub Release 版本检查、安装包下载校验与静默升级
     │   └── LotteryAppContext.cs            应用级服务容器、启动自动建目录与素材加载
     ├── ViewModels/
     │   ├── ViewModelBase.cs                INotifyPropertyChanged + RelayCommand
@@ -84,7 +85,8 @@ dotnet add package CsvHelper --version 33.1.0
     │   ├── PrizeViewModel.cs               奖项设置
     │   ├── DrawViewModel.cs                大屏抽奖状态机、奖项配置同步、动画计时
     │   ├── RecordViewModel.cs              中奖记录与导出
-    │   └── SettingsViewModel.cs            系统设置、备份恢复与日志
+    │   ├── SettingsViewModel.cs            系统设置、备份恢复、日志与自动更新状态
+    │   └── UpdateViewModel.cs              检查更新窗口状态机（下载进度与安装确认）
     ├── Controls/
     │   ├── FestiveBackground.cs            2027 丁未羊年主题动态背景（羊字暗纹、双卷角纹章、祥云带、羊字灯笼、粒子、烟花）
     │   ├── PhotoWallControl.cs             照片墙九种滚动模式
@@ -95,10 +97,11 @@ dotnet add package CsvHelper --version 33.1.0
         ├── PrizeView.xaml / PrizeEditWindow.xaml
         ├── DrawView.xaml / .cs             纯展示大屏，无任何按钮/下拉/输入框
         ├── RecordView.xaml
-        └── SettingsView.xaml
+        ├── SettingsView.xaml
+        └── UpdateWindow.xaml / .cs         GitHub Release 检查更新窗口（等比缩放）
 ```
 
-采用简洁 MVVM-lite：`View` 只负责呈现与交互，`ViewModel` 承载状态与命令，`Service` 处理业务与数据，`LotteryDb` 独占 SQLite 访问。所有数据本地存储，全程无网络请求。
+采用简洁 MVVM-lite：`View` 只负责呈现与交互，`ViewModel` 承载状态与命令，`Service` 处理业务与数据，`LotteryDb` 独占 SQLite 访问。抽奖与所有业务数据均本地存储、离线可用；仅可选的自动更新功能会访问 GitHub Release 公开接口。
 
 ### 2.2 多分辨率等比缩放
 
@@ -148,7 +151,7 @@ dotnet add package CsvHelper --version 33.1.0
 **目录自动创建保障（三种场景全覆盖）**：
 1. **程序首次启动**：`LotteryAppContext` 在 exe 所在目录创建 `中奖结果/`、`人员信息/`、`背景音乐/`、`主题背景/`、`Data/`，并把已有中奖记录同步到 `中奖结果.csv`。
 2. **编译 / 部署输出**：项目 `.csproj` 的 `EnsureRuntimeFolders` 构建目标在 `bin/Release/net8.0-windows/`（及 `bin/Debug`）下直接创建上述目录，打包时可直接包含。
-3. **安装包安装**：主交付 `安装脚本.nsi` 用 NSIS 3.11 编译为 `安装包\年会抽奖系统_Setup_v1.1.0.exe`，默认安装目录 `C:\Program Files\年会抽奖系统`，安装时创建 `中奖结果/` 等目录并复制 `使用手册.html`；卸载时彻底删除安装目录及全部生成数据。备选 `安装脚本.iss` 供 Inno Setup 6 编译，行为保持一致。
+3. **安装包安装**：主交付 `安装脚本.nsi` 用 NSIS 3.11 编译为 `安装包\年会抽奖系统_Setup_v1.2.0.exe`，默认安装目录 `C:\Program Files\年会抽奖系统`，安装时创建 `中奖结果/` 等目录并复制 `使用手册.html`；卸载时彻底删除安装目录及全部生成数据。备选 `安装脚本.iss` 供 Inno Setup 6 编译，行为保持一致。
 
 **推荐背景音乐（已随程序放入 `背景音乐/`）**：`01-Upbeat Chinese New Year.mp3`（Alex-Productions，1:58，140 BPM，中国民乐元素 + 轻快节奏）。相比原有的《春节序曲》（5:33、动态范围 21.7 dB、尾段 -91 dB 全静音，循环时会出现明显断档并易盖过主持人说话），这首时长适中、尾部自然淡出、动态范围仅 14.1 dB，适合照片墙长时间滚动待机循环，建议音量 **35%~45%**。播放列表按文件名排序循环，原有的《春节序曲》保留作为第二首，适合开场或颁奖高潮氛围；不想轮播时将其移出 `背景音乐/` 即可。
 
@@ -300,6 +303,13 @@ SQLite 数据库位于 `Data/lottery.db`，共 5 张表：
 5. 中奖编号与历史中奖编号不重复；奖项名额抽满时仅在底部状态条提示，不弹框打断现场。
 
 **名单滚动模式**：固定 **2 行 × 5 列（10 个姓名卡片）** 滚动显示候选人姓名，按空格/回车开奖，不移动照片；空闲时亦持续慢速轮动姓名，避免大屏空白。
+
+### 5.6 自动更新（关联 GitHub Release）
+
+- **关联源**：`https://api.github.com/repos/amygoTV/AnnualLottery/releases/latest`，仅读取公开正式版，按 `tag_name` 与程序集版本比较；目标电脑**无需 GitHub 账号或访问令牌**。
+- **静默自动检查**：默认开启（`AutoCheckUpdate`），启动后延迟 2.5 秒在后台检查，每 20 小时最多一次；离线或网络受限时静默忽略、写日志不弹窗，绝不干扰抽奖现场。发现新版本仅在大屏右下角显示轻量文字提示，按空格/回车开始抽奖即自动收起。
+- **手动检查与升级**：`Ctrl+S` →「系统设置 → 自动更新（GitHub Release）」→「检查更新 (Ctrl+U)」，可查看当前版本、线上版本、发布时间、安装包大小与发行说明；点击「立即下载并安装」后校验大小、PE `MZ` 头与 SHA-256，二次确认后退出程序 → 自动静默安装新版 → 自动重启（安装时如出现 UAC 提示请点「是」）。升级前请先备份中奖数据与人员名单。
+- **离线可用**：不联网时全部抽奖功能照常运行，自动更新失败不影响任何现场操作。
 
 ---
 
