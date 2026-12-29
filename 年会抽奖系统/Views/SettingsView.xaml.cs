@@ -42,8 +42,8 @@ namespace AnnualLottery.Views
             }
             else if (mods == ModifierKeys.Control && e.Key == Key.U)
             {
-                // Ctrl+U 检查 GitHub Release 更新（仅设置中心内生效，不与大屏快捷键冲突）
-                _vm.OpenUpdateWindow();
+                // Ctrl+U 快速进入左侧导航栏「检查更新」页（仅设置中心内生效，不与大屏快捷键冲突）
+                _vm.RequestUpdateSection();
                 e.Handled = true;
             }
         }
