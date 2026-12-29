@@ -336,6 +336,19 @@ namespace AnnualLottery.ViewModels
             private set { SetProperty(ref _statusMessage, value); }
         }
 
+        private string _updateNoticeText = "";
+        /// <summary>后台自动检查到 GitHub 新版本时的轻量提示（纯展示，无按钮、不弹窗、不打断现场）</summary>
+        public string UpdateNoticeText
+        {
+            get { return _updateNoticeText; }
+            set
+            {
+                if (SetProperty(ref _updateNoticeText, value ?? ""))
+                    OnPropertyChanged(nameof(HasUpdateNotice));
+            }
+        }
+        public bool HasUpdateNotice { get { return !string.IsNullOrWhiteSpace(_updateNoticeText); } }
+
         public RelayCommand StartCommand { get; }
         public RelayCommand DismissOverlayCommand { get; }
         public RelayCommand RefreshCommand { get; }
