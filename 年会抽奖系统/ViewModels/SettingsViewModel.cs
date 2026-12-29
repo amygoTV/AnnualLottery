@@ -142,13 +142,28 @@ namespace AnnualLottery.ViewModels
         public RelayCommand UseThemeFolderCommand { get; }
         public RelayCommand OpenThemeFolderCommand { get; }
         public RelayCommand CheckUpdateCommand { get; }
+        /// <summary>设置中心侧边栏第 5 页：检查更新（进入该页时触发检查与下载）</summary>
+        public UpdateViewModel UpdateVm { get; }
 
+        /// <summary>请求打开左侧导航栏「检查更新」页</summary>
+        public event Action OpenUpdateSectionRequested;
         /// <summary>设置保存成功后触发，由设置中心同步到抽奖大屏（滚动方式/速度立即生效）</summary>
         public event Action SettingsSaved;
 
         public SettingsViewModel(LotteryAppContext app)
         {
             _app = app;
+            UpdateVm = new UpdateViewModel(app, null, null, false) { SettingsVm = this };
+            UpdateVm.UpdateStateChanged += info =>
+            {
+                if (info != null && info.HasUpdate)
+                    System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        var main = System.Windows.Application.Current.MainWindow.DataContext as MainViewModel;
+                        if (main != null)
+                            main.DrawVm.UpdateNoticeText = "发现新版本 v" + info.Version + " · Ctrl+S 进入系统设置升级";
+                    }));
+            };
             SaveCommand = new RelayCommand(Save);
             BackupCommand = new RelayCommand(Backup);
             RestoreCommand = new RelayCommand(Restore);
@@ -176,19 +191,14 @@ namespace AnnualLottery.ViewModels
             {
                 if (Directory.Exists(ThemeDirectory)) Process.Start(ThemeDirectory);
             });
-            CheckUpdateCommand = new RelayCommand(OpenUpdateWindow);
+            CheckUpdateCommand = new RelayCommand(RequestUpdateSection);
             Load();
         }
 
-        /// <summary>打开检查更新窗口（自动更新设置与下载安装）</summary>
-        public void OpenUpdateWindow()
+        /// <summary>请求切换到左侧红色导航栏「检查更新」页</summary>
+        public void RequestUpdateSection()
         {
-            var owner = System.Windows.Application.Current.Windows.OfType<SettingsWindow>().FirstOrDefault()
-                        ?? System.Windows.Application.Current.MainWindow;
-            var win = new UpdateWindow(_app, owner);
-            win.ShowDialog();
-            RefreshUpdateInfo();
-            Status = UpdateHint;
+            OpenUpdateSectionRequested?.Invoke();
         }
 
         /// <summary>通知设置页更新版本状态属性</summary>
