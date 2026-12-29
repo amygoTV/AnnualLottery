@@ -188,20 +188,10 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="M6,0 L12,6 L6,12 L0,6 Z" Fill="#FFD87A" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Text="背景音乐与自动加载素材" Style="{StaticResource GroupTitle}"/>
+                                <TextBlock Text="背景音乐" Style="{StaticResource GroupTitle}"/>
                             </StackPanel>
                             <Border Grid.Column="1" Height="1" Background="{StaticResource GoldLine}" Opacity="0.45" Margin="12,0,0,0"/>
                         </Grid>
-
-                        <Border Background="#66000C" BorderBrush="#C9964A" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
-                            <StackPanel>
-                                <TextBlock Text="程序启动时自动在所在目录生成「背景音乐」「人员信息」文件夹，用户放入素材即自动加载："
-                                           Style="{StaticResource BodyText}" Margin="0,0,0,5"/>
-                                <TextBlock Text="{Binding AutoLoadSummary}" Style="{StaticResource StatusText}" Margin="0,0,0,3"/>
-                                <TextBlock Text="{Binding PeopleDirectory}" Style="{StaticResource BodyText}" FontSize="11.5"/>
-                                <TextBlock Text="{Binding MusicDirectory}" Style="{StaticResource BodyText}" FontSize="11.5"/>
-                            </StackPanel>
-                        </Border>
 
                         <WrapPanel Orientation="Horizontal" Margin="0,0,0,8">
                             <CheckBox Content="启用背景音乐（默认关闭，可选择性启用，循环播放）" IsChecked="{Binding MusicEnabled}"
