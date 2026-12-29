@@ -10,8 +10,8 @@
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
             <Border Width="5" Height="26" Background="{StaticResource GoldLine}" CornerRadius="2" Margin="0,0,10,0"/>
             <StackPanel>
-                <TextBlock Text="系统设置与数据备份" Style="{StaticResource SectionTitle}"/>
-                <TextBlock Text="SYSTEM PREFERENCES  ·  全局参数、素材与数据安全" FontSize="10" Foreground="#D9A86A"/>
+                <TextBlock Text="系统设置" Style="{StaticResource SectionTitle}"/>
+                <TextBlock Text="SYSTEM PREFERENCES  ·  全局参数、主题背景与背景音乐" FontSize="10" Foreground="#D9A86A"/>
             </StackPanel>
         </StackPanel>
 
@@ -219,66 +219,6 @@
                     </StackPanel>
                 </Border>
 
-                <!-- ===== 自动更新入口（完整功能在左侧导航「05 检查更新」） ===== -->
-                <Border Style="{StaticResource GroupCard}">
-                    <StackPanel>
-                        <Grid Margin="0,0,0,10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Orientation="Horizontal">
-                                <Path Data="M6,0 L12,6 L6,12 L0,6 Z" Fill="#FFD87A" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Text="自动更新（GitHub Release）" Style="{StaticResource GroupTitle}"/>
-                            </StackPanel>
-                            <Border Grid.Column="1" Height="1" Background="{StaticResource GoldLine}" Opacity="0.45" Margin="12,0,0,0"/>
-                        </Grid>
-
-                        <Border Background="#66000C" BorderBrush="#C9964A" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
-                            <TextBlock Text="{Binding UpdateHint}" Style="{StaticResource BodyText}"/>
-                        </Border>
-
-                        <WrapPanel Orientation="Horizontal">
-                            <Button Content="进入「检查更新」侧边栏 (Ctrl+5)" Style="{StaticResource PrimaryButton}"
-                                    Command="{Binding CheckUpdateCommand}" Margin="0,0,10,6"/>
-                            <Button Content="前往 GitHub 发布页" Style="{StaticResource GhostButton}"
-                                    Click="OpenReleasesPage" Margin="0,0,0,6"/>
-                        </WrapPanel>
-                    </StackPanel>
-                </Border>
-
-                <!-- ===== 数据备份 / 日志 ===== -->
-                <Border Style="{StaticResource GroupCard}" Margin="0,0,0,4">
-                    <StackPanel>
-                        <Grid Margin="0,0,0,10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Orientation="Horizontal">
-                                <Path Data="M6,0 L12,6 L6,12 L0,6 Z" Fill="#FFD87A" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Text="数据备份与操作日志" Style="{StaticResource GroupTitle}"/>
-                            </StackPanel>
-                            <Border Grid.Column="1" Height="1" Background="{StaticResource GoldLine}" Opacity="0.45" Margin="12,0,0,0"/>
-                        </Grid>
-
-                        <TextBlock Text="{Binding DatabasePath}" Style="{StaticResource BodyText}" FontSize="11.5" Margin="0,0,0,10"/>
-                        <WrapPanel Orientation="Horizontal" Margin="0,0,0,10">
-                            <Button Content="导出数据备份 (.db)" Style="{StaticResource PrimaryButton}" Command="{Binding BackupCommand}" Margin="0,0,8,6"/>
-                            <Button Content="导入并恢复备份" Style="{StaticResource DangerButton}" Command="{Binding RestoreCommand}" Margin="0,0,8,6"/>
-                            <Button Content="打开数据目录" Style="{StaticResource GhostButton}" Command="{Binding OpenFolderCommand}" Margin="0,0,8,6"/>
-                            <Button Content="刷新日志" Style="{StaticResource FestiveButton}" Command="{Binding RefreshLogsCommand}" Margin="0,0,0,6"/>
-                        </WrapPanel>
-                        <TextBlock Text="{Binding Status}" Style="{StaticResource StatusText}" Margin="0,0,0,6"/>
-                        <Border Style="{StaticResource DataCard}">
-                            <DataGrid ItemsSource="{Binding Logs}" Height="210" IsReadOnly="True">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="时间" Binding="{Binding CreatedAt}" Width="150"/>
-                                    <DataGridTextColumn Header="操作" Binding="{Binding Action}" Width="130"/>
-                                    <DataGridTextColumn Header="详情" Binding="{Binding Detail}" Width="*" MinWidth="140"/>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </Border>
-                    </StackPanel>
-                </Border>
             </StackPanel>
         </ScrollViewer>
     </Grid>
