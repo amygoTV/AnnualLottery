@@ -7,7 +7,7 @@ Unicode true
 !include "FileFunc.nsh"
 
 !define APPNAME "年会抽奖系统"
-!define APPVERSION "1.1.0"
+!define APPVERSION "1.2.0"
 !define EXENAME "年会抽奖系统.exe"
 !define ICONNAME "年会抽奖系统.ico"
 !define APPICON "年会抽奖系统\Resources\${ICONNAME}"
