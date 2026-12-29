@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using AnnualLottery.Models;
+using AnnualLottery.Services;
 using AnnualLottery.ViewModels;
 
 namespace AnnualLottery.Views
@@ -39,6 +40,17 @@ namespace AnnualLottery.Views
                 cmd.Execute(null);
                 e.Handled = true;
             }
+            else if (mods == ModifierKeys.Control && e.Key == Key.U)
+            {
+                // Ctrl+U 检查 GitHub Release 更新（仅设置中心内生效，不与大屏快捷键冲突）
+                _vm.OpenUpdateWindow();
+                e.Handled = true;
+            }
+        }
+
+        private void OpenReleasesPage(object sender, RoutedEventArgs e)
+        {
+            UpdateService.OpenReleasePage();
         }
 
         private void Bind(SettingsViewModel vm)
