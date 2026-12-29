@@ -11,8 +11,8 @@ namespace AnnualLottery.ViewModels
     public class UpdateViewModel : ViewModelBase
     {
         private readonly LotteryAppContext _app;
-        private readonly Window _owner;
         private CancellationTokenSource _cts;
+        private DateTime _lastCheckLocal = DateTime.MinValue;
         private UpdateInfo _info;
         private bool _isChecking;
         private bool _isDownloading;
@@ -39,6 +39,37 @@ namespace AnnualLottery.ViewModels
         public bool HasUpdate { get { return _info != null && _info.HasUpdate; } }
         public bool HasInstaller { get { return _info != null && !string.IsNullOrWhiteSpace(_info.DownloadUrl); } }
         public bool IsUpToDate { get { return _info != null && !_info.HasUpdate; } }
+
+        /// <summary>确认弹框的归属窗口（侧边栏页由设置中心注入，独立窗口由自身注入）</summary>
+        public Window Owner { get; set; }
+        public bool AutoCheckUpdate
+        {
+            get { return _app == null || _app.Settings.AutoCheckUpdate; }
+            set
+            {
+                if (_app != null)
+                {
+                    _app.Settings.AutoCheckUpdate = value;
+                    OnPropertyChanged(nameof(AutoCheckUpdate));
+                    SettingsVm?.RefreshUpdateInfo();
+                }
+            }
+        }
+        public string LastUpdateCheckText
+        {
+            get
+            {
+                string raw = _app == null ? "" : _app.Settings.LastUpdateCheckUtc;
+                if (string.IsNullOrWhiteSpace(raw)) return "尚未自动检查";
+                DateTime dt;
+                if (DateTime.TryParse(raw, CultureInfo.InvariantCulture,
+                        DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out dt))
+                    return dt.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
+                return raw;
+            }
+        }
+        /// <summary>设置中心视图模型（用于同步自动更新状态提示）</summary>
+        public SettingsViewModel SettingsVm { get; set; }
 
         public bool IsChecking
         {
@@ -73,23 +104,37 @@ namespace AnnualLottery.ViewModels
         /// <summary>获取到新版本信息时通知设置中心刷新提示</summary>
         public event Action<UpdateInfo> UpdateStateChanged;
 
-        public UpdateViewModel(LotteryAppContext app, Window owner, UpdateCheckResult initial = null)
+        public UpdateViewModel(LotteryAppContext app, Window owner = null,
+            UpdateCheckResult initial = null, bool autoCheck = true)
         {
             _app = app;
-            _owner = owner;
+            Owner = owner;
             DownloadCommand = new RelayCommand(Download, () => CanDownload);
             OpenReleasePageCommand = new RelayCommand(() => UpdateService.OpenReleasePage());
-            RefreshCommand = new RelayCommand(() => Check());
+            RefreshCommand = new RelayCommand(() => Check(true));
             if (initial != null && initial.Success)
                 Apply(initial.Latest);
+            else if (autoCheck)
+                Check(true);
             else
-                Check();
+                StatusText = "点击「检查更新」连接 GitHub Release 获取最新版本；开启自动检查后，启动时会每天静默检查一次。";
         }
 
-        private async void Check()
+        /// <summary>检查更新；非强制模式下 30 秒内复用已有结果，避免频繁点击触发 GitHub 限流</summary>
+        public async void Check(bool force = false)
         {
+            if (!force && _info != null && (DateTime.Now - _lastCheckLocal) < TimeSpan.FromSeconds(30))
+            {
+                StatusText = _info.HasUpdate
+                    ? "发现新版本 v" + _info.Version + "（" + UpdateService.FormatSize(_info.FileSizeBytes) + "），可点击「立即下载并安装」升级"
+                    : "当前已是最新版本（v" + _info.Version + "）";
+                return;
+            }
             Cancel();
+            _lastCheckLocal = DateTime.Now;
             _cts = new CancellationTokenSource();
+            if (_app != null) _app.Settings.LastUpdateCheckUtc =
+                DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture);
             IsChecking = true;
             DownloadProgress = 0;
             StatusText = "正在连接 GitHub 检查最新版本…";
@@ -98,6 +143,7 @@ namespace AnnualLottery.ViewModels
             if (!result.Success)
             {
                 StatusText = "检查更新失败：" + result.Error + "（离线不影响抽奖使用）";
+                OnPropertyChanged(nameof(LastUpdateCheckText));
                 UpdateStateChanged?.Invoke(null);
                 return;
             }
@@ -116,7 +162,10 @@ namespace AnnualLottery.ViewModels
             else
                 StatusText = "发现新版本 v" + info.Version + "（" + UpdateService.FormatSize(info.FileSizeBytes)
                              + "），可点击「立即下载并安装」升级";
+            SettingsViewModel.LastKnownUpdate = info;
             OnPropertyChanged("");
+            OnPropertyChanged(nameof(LastUpdateCheckText));
+            SettingsVm?.RefreshUpdateInfo();
             UpdateStateChanged?.Invoke(info);
             RaiseButtons();
         }
@@ -145,7 +194,7 @@ namespace AnnualLottery.ViewModels
                     + "点击「确定」将退出当前程序，自动静默安装并重新启动。\n"
                     + "安装期间如弹出 Windows 用户账户控制（UAC）提示，请点击「是」。\n\n"
                     + "建议先确认中奖数据与人员名单已备份。现在开始更新吗？";
-                if (MessageBox.Show(_owner, message, "确认安装更新",
+                if (MessageBox.Show(Owner, message, "确认安装更新",
                         MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
                 {
                     StatusText = "已保留安装包，暂未安装（可在设置中心继续更新）";
