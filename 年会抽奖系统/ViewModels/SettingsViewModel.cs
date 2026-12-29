@@ -1,20 +1,28 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
+using System.Linq;
+using System.Windows;
 using System.Windows.Forms;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using AnnualLottery.Models;
 using AnnualLottery.Services;
+using AnnualLottery.Views;
 using DrawMode = AnnualLottery.Models.DrawMode;
 
 namespace AnnualLottery.ViewModels
 {
     public class SettingsViewModel : ViewModelBase
     {
+        /// <summary>最近一次检查到的 GitHub Release 信息（由后台检查或更新窗口写入）</summary>
+        public static UpdateInfo LastKnownUpdate { get; set; }
+
         private readonly LotteryAppContext _app;
         private string _status;
+        private bool _autoCheckUpdate;
 
         public string CompanyName { get; set; }
         public string EventTitle { get; set; }
@@ -71,6 +79,46 @@ namespace AnnualLottery.ViewModels
         public ObservableCollection<string> PoolOptions { get; } = new ObservableCollection<string> { "按工号位数自动生成", "仅从导入员工名单抽取" };
         public ObservableCollection<OperationLog> Logs { get; } = new ObservableCollection<OperationLog>();
 
+        public bool AutoCheckUpdate
+        {
+            get { return _autoCheckUpdate; }
+            set { SetProperty(ref _autoCheckUpdate, value); }
+        }
+        public string CurrentVersionText { get { return UpdateService.CurrentVersionText; } }
+        public string LatestUpdateVersionText
+        {
+            get
+            {
+                var info = LastKnownUpdate;
+                return info == null ? "尚未检查" : ("v" + info.Version);
+            }
+        }
+        public string LastUpdateCheckText
+        {
+            get
+            {
+                string raw = _app.Settings.LastUpdateCheckUtc;
+                if (string.IsNullOrWhiteSpace(raw)) return "尚未自动检查";
+                DateTime dt;
+                if (DateTime.TryParse(raw, CultureInfo.InvariantCulture,
+                        DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out dt))
+                    return dt.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
+                return raw;
+            }
+        }
+        public bool HasNewVersion { get { return LastKnownUpdate != null && LastKnownUpdate.HasUpdate; } }
+        public string UpdateHint
+        {
+            get
+            {
+                var info = LastKnownUpdate;
+                if (info == null) return "点击「检查更新」连接 GitHub Release 获取最新版本；开启自动检查后，启动时会每天静默检查一次，发现新版本仅在大屏状态条提示，不弹窗打断现场。";
+                if (!info.HasUpdate) return "当前已是最新版本 v" + info.Version + "。";
+                return "发现新版本 v" + info.Version + "（" + UpdateService.FormatSize(info.FileSizeBytes)
+                       + "），点击「检查更新」可下载并自动安装。";
+            }
+        }
+
         public string Status
         {
             get { return _status; }
@@ -93,6 +141,7 @@ namespace AnnualLottery.ViewModels
         public RelayCommand ClearThemeCommand { get; }
         public RelayCommand UseThemeFolderCommand { get; }
         public RelayCommand OpenThemeFolderCommand { get; }
+        public RelayCommand CheckUpdateCommand { get; }
 
         /// <summary>设置保存成功后触发，由设置中心同步到抽奖大屏（滚动方式/速度立即生效）</summary>
         public event Action SettingsSaved;
@@ -127,7 +176,30 @@ namespace AnnualLottery.ViewModels
             {
                 if (Directory.Exists(ThemeDirectory)) Process.Start(ThemeDirectory);
             });
+            CheckUpdateCommand = new RelayCommand(OpenUpdateWindow);
             Load();
+        }
+
+        /// <summary>打开检查更新窗口（自动更新设置与下载安装）</summary>
+        public void OpenUpdateWindow()
+        {
+            var owner = System.Windows.Application.Current.Windows.OfType<SettingsWindow>().FirstOrDefault()
+                        ?? System.Windows.Application.Current.MainWindow;
+            var win = new UpdateWindow(_app, owner);
+            win.ShowDialog();
+            RefreshUpdateInfo();
+            Status = UpdateHint;
+        }
+
+        /// <summary>通知设置页更新版本状态属性</summary>
+        public void RefreshUpdateInfo()
+        {
+            OnPropertyChanged(nameof(AutoCheckUpdate));
+            OnPropertyChanged(nameof(CurrentVersionText));
+            OnPropertyChanged(nameof(LatestUpdateVersionText));
+            OnPropertyChanged(nameof(LastUpdateCheckText));
+            OnPropertyChanged(nameof(HasNewVersion));
+            OnPropertyChanged(nameof(UpdateHint));
         }
 
         public void Load()
@@ -152,6 +224,8 @@ namespace AnnualLottery.ViewModels
             AutoDrawSeconds = s.AutoDrawSeconds;
             ThemeBackgroundPath = s.ThemeBackgroundPath == "builtin" ? "" : s.ThemeBackgroundPath;
             _themeOverlayOpacity = s.ThemeOverlayOpacity;
+            AutoCheckUpdate = s.AutoCheckUpdate;
+            RefreshUpdateInfo();
             LoadMusicPlaylist();
             LoadLogs();
             RefreshThemePreview();
@@ -233,7 +307,8 @@ namespace AnnualLottery.ViewModels
                 _app.Settings.SaveAll(CompanyName, EventTitle, AllowRepeatWin, AnimationDurationMs,
                     WinnerShowSeconds, DrawMode, PhotoScrollMode, IdDigits, NumberPoolSource,
                     AnimationEnabled, ParticleCount, ImportFormatHint, MusicEnabled, MusicVolume,
-                    ScrollSlowSpeed, ScrollFastSpeed, AutoDrawSeconds, themePath, ThemeOverlayOpacity);
+                    ScrollSlowSpeed, ScrollFastSpeed, AutoDrawSeconds, themePath, ThemeOverlayOpacity,
+                    AutoCheckUpdate);
                 _app.Music.ApplySettings(MusicEnabled, MusicVolume);
                 _app.RefreshThemeBackground();
                 RefreshThemePreview();
