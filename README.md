@@ -1,5 +1,8 @@
 # 年会抽奖系统
 
+> **下载地址**：[GitHub Release v1.1.0 · AnnualLottery_Setup_v1.1.0.exe](https://github.com/amygoTV/AnnualLottery/releases/download/v1.1.0/AnnualLottery_Setup_v1.1.0.exe)（66.7 MB，内置全部依赖，双击安装即用）
+> **源码仓库**：https://github.com/amygoTV/AnnualLottery
+
 本地单机运行的年会现场抽奖软件，基于 **.NET 8 + WPF + SQLite**，不依赖任何在线服务。
 
 面向投影/大屏设计：**启动即全屏进入纯净抽奖大屏**（无侧边栏、无 ControlBox、无任何按钮/下拉框），所有配置提前在「设置中心」完成，用 `Ctrl+S` 呼出；`F1~F6` 按奖项配置切换特等奖至五等奖；具备 **2027 丁未羊年主题**红色喜庆动画背景（羊字暗纹、双卷角纹章、祥云带、羊字灯笼与飘落粒子，也可在设置中心自定义主题背景图）、照片墙/编号滚动/名单滚动三种抽奖模式、加密安全随机开奖、即时落盘与 Excel/CSV 导出。
