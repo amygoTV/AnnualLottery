@@ -1,5 +1,5 @@
 ﻿#define MyAppName "年会抽奖系统"
-#define MyAppVersion "1.1.0"
+#define MyAppVersion "1.2.0"
 #define MyAppExeName "年会抽奖系统.exe"
 
 [Setup]
@@ -11,7 +11,7 @@ DefaultDirName={autopf}\年会抽奖系统
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 OutputDir=安装包
-OutputBaseFilename=年会抽奖系统_Setup_v1.1.0
+OutputBaseFilename=年会抽奖系统_Setup_v1.2.0
 SetupIconFile=年会抽奖系统\Resources\年会抽奖系统.ico
 UninstallDisplayIcon={app}\年会抽奖系统.ico
 Compression=lzma2
