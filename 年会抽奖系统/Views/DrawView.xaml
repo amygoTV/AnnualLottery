@@ -148,6 +148,11 @@
                 </Grid>
             </Border>
 
+            <!-- 自动更新轻量提示：仅在后台检查到新版本时显示，纯文本无交互 -->
+            <TextBlock Text="{Binding UpdateNoticeText}" Visibility="{Binding HasUpdateNotice, Converter={StaticResource BoolToVis}}"
+                       FontSize="13" Foreground="#FFD87A" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                       Margin="0,0,28,46"/>
+
             <!-- 状态条 -->
             <Border VerticalAlignment="Bottom" Background="#8A0012" BorderBrush="#E6B55E" BorderThickness="0,1.5,0,0" Padding="12,6">
                 <TextBlock Text="{Binding StatusMessage}" FontSize="16" Foreground="#FFE7BA" HorizontalAlignment="Center"/>
