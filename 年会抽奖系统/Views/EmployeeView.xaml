@@ -1,0 +1,59 @@
+<UserControl x:Class="AnnualLottery.Views.EmployeeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="14,10,14,8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 页面标题 -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+            <Border Width="5" Height="26" Background="{StaticResource GoldLine}" CornerRadius="2" Margin="0,0,10,0"/>
+            <StackPanel>
+                <TextBlock Text="员工管理" Style="{StaticResource SectionTitle}"/>
+                <TextBlock Text="EMPLOYEE DIRECTORY  ·  维护参与抽奖人员与照片素材" FontSize="10" Foreground="#D9A86A"/>
+            </StackPanel>
+        </StackPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource ToolBarPanel}">
+            <WrapPanel Margin="0,0,0,8">
+                <Button Content="添加员工" Style="{StaticResource PrimaryButton}" Command="{Binding AddCommand}" Margin="0,0,8,8"/>
+                <Button Content="编辑员工" Style="{StaticResource FestiveButton}" Command="{Binding EditCommand}" Margin="0,0,8,8"/>
+                <Button Content="删除员工" Style="{StaticResource DangerButton}" Command="{Binding DeleteCommand}" Margin="0,0,8,8"/>
+                <Button Content="全选 / 取消全选" Style="{StaticResource GhostButton}" Command="{Binding SelectAllCommand}" Margin="0,0,8,8"/>
+                <Button Content="{Binding BatchDeleteText}" Style="{StaticResource DangerButton}" Command="{Binding BatchDeleteCommand}" Margin="0,0,8,8"/>
+                <Button Content="启用/禁用参与" Style="{StaticResource FestiveButton}" Command="{Binding ToggleActiveCommand}" Margin="0,0,8,8"/>
+                <Button Content="导入 Excel/CSV" Style="{StaticResource PrimaryButton}" Command="{Binding ImportCommand}" Margin="0,0,8,8"/>
+                <Button Content="下载导入模板" Style="{StaticResource GhostButton}" Command="{Binding TemplateCommand}" Margin="0,0,8,8"/>
+                <Button Content="批量匹配照片" Style="{StaticResource FestiveButton}" Command="{Binding MatchPhotosCommand}" Margin="0,0,8,8"/>
+                <Button Content="生成 1000 名演示员工" Style="{StaticResource GhostButton}" Command="{Binding DemoCommand}" Margin="0,0,8,8"/>
+            </WrapPanel>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource DataCard}">
+            <DataGrid ItemsSource="{Binding Employees}" SelectedItem="{Binding SelectedEmployee}"
+                      HeadersVisibility="Column">
+                <DataGrid.Columns>
+                    <DataGridCheckBoxColumn Header="选择" Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                            Width="55" IsReadOnly="False"/>
+                    <DataGridTextColumn Header="工号" Binding="{Binding EmployeeNo}" Width="110" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="姓名" Binding="{Binding Name}" Width="100" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="部门" Binding="{Binding Department}" Width="150" IsReadOnly="True"/>
+                    <DataGridCheckBoxColumn Header="参与抽奖" Binding="{Binding IsActive}" Width="85" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="照片路径" Binding="{Binding PhotoPath}" Width="*" MinWidth="140" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="创建时间" Binding="{Binding CreatedAt}" Width="150" IsReadOnly="True"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <Border Grid.Row="3" Style="{StaticResource StatusBanner}">
+            <DockPanel>
+                <Ellipse DockPanel.Dock="Left" Width="6" Height="6" Fill="#FFD87A" Margin="0,0,8,0"/>
+                <TextBlock Text="{Binding Status}" Style="{StaticResource StatusText}"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,258 @@
+<UserControl x:Class="AnnualLottery.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="14,10,10,8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+            <Border Width="5" Height="26" Background="{StaticResource GoldLine}" CornerRadius="2" Margin="0,0,10,0"/>
+            <StackPanel>
+                <TextBlock Text="系统设置与数据备份" Style="{StaticResource SectionTitle}"/>
+                <TextBlock Text="SYSTEM PREFERENCES  ·  全局参数、素材与数据安全" FontSize="10" Foreground="#D9A86A"/>
+            </StackPanel>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+            <StackPanel>
+                <!-- ===== 基础配置 ===== -->
+                <Border Style="{StaticResource GroupCard}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M6,0 L12,6 L6,12 L0,6 Z" Fill="#FFD87A" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="基础配置" Style="{StaticResource GroupTitle}"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Height="1" Background="{StaticResource GoldLine}" Opacity="0.45" Margin="12,0,0,0"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150"/><ColumnDefinition Width="260"/>
+                                <ColumnDefinition Width="150"/><ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="36"/><RowDefinition Height="36"/><RowDefinition Height="36"/>
+                                <RowDefinition Height="36"/><RowDefinition Height="36"/><RowDefinition Height="36"/>
+                                <RowDefinition Height="36"/><RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="公司名称" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding CompanyName}" Margin="0,4,14,4"/>
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="活动标题" Style="{StaticResource FormLabel}"/>
+                            <TextBox Grid.Row="0" Grid.Column="3" Text="{Binding EventTitle}" Margin="0,4"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="默认抽奖方式" Style="{StaticResource FormLabel}"/>
+                            <ComboBox x:Name="CboDrawMode" Grid.Row="1" Grid.Column="1" SelectionChanged="DrawModeChanged" Margin="0,4,14,4">
+                                <ComboBoxItem Content="照片墙抽奖"/><ComboBoxItem Content="编号滚动抽奖"/><ComboBoxItem Content="名单滚动抽奖"/>
+                            </ComboBox>
+                            <TextBlock Grid.Row="1" Grid.Column="2" Text="照片墙滚动模式" Style="{StaticResource FormLabel}"/>
+                            <ComboBox x:Name="CboScrollMode" Grid.Row="1" Grid.Column="3" SelectionChanged="ScrollModeChanged" Margin="0,4">
+                                <ComboBoxItem Content="横向滚动"/><ComboBoxItem Content="纵向滚动"/>
+                                <ComboBoxItem Content="中央轮播"/><ComboBoxItem Content="随机漂浮"/>
+                                <ComboBoxItem Content="球面环绕(3D)"/><ComboBoxItem Content="环形旋转"/>
+                                <ComboBoxItem Content="隧道推进"/><ComboBoxItem Content="翻转矩阵"/>
+                                <ComboBoxItem Content="弹幕飞入"/>
+                            </ComboBox>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="工号位数" Style="{StaticResource FormLabel}"/>
+                            <TextBox x:Name="TxtDigits" Grid.Row="2" Grid.Column="1" Margin="0,4,14,4"/>
+                            <TextBlock Grid.Row="2" Grid.Column="2" Text="编号号码来源" Style="{StaticResource FormLabel}"/>
+                            <ComboBox x:Name="CboPool" Grid.Row="2" Grid.Column="3" SelectionChanged="PoolChanged" Margin="0,4">
+                                <ComboBoxItem Content="按位数自动生成"/><ComboBoxItem Content="仅从员工名单抽取"/>
+                            </ComboBox>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="自动开奖倒计时(秒)" Style="{StaticResource FormLabel}"/>
+                            <TextBox x:Name="TxtAutoDraw" Grid.Row="3" Grid.Column="1" Margin="0,4,14,4"/>
+                            <TextBlock Grid.Row="3" Grid.Column="2" Text="中奖展示时长(秒)" Style="{StaticResource FormLabel}"/>
+                            <TextBox x:Name="TxtShowSec" Grid.Row="3" Grid.Column="3" Margin="0,4"/>
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="喜庆动画背景" Style="{StaticResource FormLabel}"/>
+                            <CheckBox Grid.Row="4" Grid.Column="1" IsChecked="{Binding AnimationEnabled}" VerticalAlignment="Center" Margin="0,4,14,4"/>
+                            <TextBlock Grid.Row="4" Grid.Column="2" Text="动画粒子数量" Style="{StaticResource FormLabel}"/>
+                            <TextBox x:Name="TxtParticles" Grid.Row="4" Grid.Column="3" Margin="0,4"/>
+
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="允许重复中奖" Style="{StaticResource FormLabel}"/>
+                            <CheckBox Grid.Row="5" Grid.Column="1" IsChecked="{Binding AllowRepeatWin}" VerticalAlignment="Center" Margin="0,4,14,4"/>
+
+                            <TextBlock Grid.Row="6" Grid.Column="0" Text="慢速滚动速度" Style="{StaticResource FormLabel}"/>
+                            <StackPanel Grid.Row="6" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,4,14,4">
+                                <Slider Width="130" Minimum="0.5" Maximum="15" TickFrequency="0.5"
+                                        IsSnapToTickEnabled="True" Value="{Binding ScrollSlowSpeed}" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding ScrollSlowSpeed, StringFormat='{}{0:0.0} px/帧'}" Style="{StaticResource StatusText}"
+                                           VerticalAlignment="Center" Margin="8,0,0,0"/>
+                            </StackPanel>
+                            <TextBlock Grid.Row="6" Grid.Column="2" Text="抽奖滚动速度" Style="{StaticResource FormLabel}"/>
+                            <StackPanel Grid.Row="6" Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,4">
+                                <Slider Width="130" Minimum="2" Maximum="60" TickFrequency="1"
+                                        IsSnapToTickEnabled="True" Value="{Binding ScrollFastSpeed}" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding ScrollFastSpeed, StringFormat='{}{0:0} px/帧'}" Style="{StaticResource StatusText}"
+                                           VerticalAlignment="Center" Margin="8,0,0,0"/>
+                            </StackPanel>
+
+                            <Border Grid.Row="7" Grid.ColumnSpan="4" Background="#66000C" BorderBrush="#C9964A"
+                                    BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,6,0,10">
+                                <TextBlock Style="{StaticResource BodyText}"
+                                           Text="说明：开始滚动后倒计时结束自动开奖（填 0 则必须手动按空格/回车开奖，默认 120 秒）；名额已满时仅底部状态条提示、不弹框；待机慢速滚动时按 ↑↓ 调慢速、抽奖进行中按 ↑↓ 调抽奖速度，均实时生效并自动保存；编号号码来源选「仅从员工名单抽取」时编号即真实工号（自动去除工号中的字母），选「按位数自动生成」时为随机幸运号；默认抽奖方式全局生效，奖项编辑中可设为「跟随全局」或单独指定照片墙/编号滚动/名单滚动。"/>
+                            </Border>
+                        </Grid>
+
+                        <TextBlock Text="名单导入格式说明" Style="{StaticResource FormLabel}" Margin="0,2,0,4"/>
+                        <TextBox Text="{Binding ImportFormatHint}" AcceptsReturn="False" Margin="0,0,0,12"/>
+                        <Button x:Name="BtnSave" Content="保存设置" Style="{StaticResource PrimaryButton}" Click="SaveClick" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- ===== 主题背景（自定义 + 自适应分辨率） ===== -->
+                <Border Style="{StaticResource GroupCard}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M6,0 L12,6 L6,12 L0,6 Z" Fill="#FFD87A" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="主题背景（自定义）" Style="{StaticResource GroupTitle}"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Height="1" Background="{StaticResource GoldLine}" Opacity="0.45" Margin="12,0,0,0"/>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="120"/><ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="背景图片" Style="{StaticResource FormLabel}" VerticalAlignment="Center"/>
+                            <DockPanel Grid.Column="1">
+                                <Button DockPanel.Dock="Right" Content="浏览…" Style="{StaticResource GhostButton}"
+                                        Command="{Binding BrowseThemeCommand}" Margin="6,0,0,0"/>
+                                <Button DockPanel.Dock="Right" Content="恢复内置" Style="{StaticResource GhostButton}"
+                                        Command="{Binding ClearThemeCommand}" Margin="6,0,0,0"/>
+                                <Button DockPanel.Dock="Right" Content="用文件夹首图" Style="{StaticResource GhostButton}"
+                                        Command="{Binding UseThemeFolderCommand}" Margin="6,0,0,0"/>
+                                <TextBox Text="{Binding ThemeBackgroundPath}" IsReadOnly="True"/>
+                            </DockPanel>
+                        </Grid>
+
+                        <!-- 预览：与真实大屏一致，按 Cover 铺满、叠加深红遮罩 -->
+                        <Border Height="150" BorderBrush="#FFD87A" BorderThickness="1.5" CornerRadius="8" Background="#760010"
+                                ClipToBounds="True" Margin="0,0,0,8">
+                            <Grid>
+                                <Image Source="{Binding ThemePreview}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Border Background="#760010" Opacity="{Binding ThemeOverlayOpacity}"/>
+                                <Border Background="#96000028" VerticalAlignment="Bottom" Height="42"/>
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock Text="{Binding EventTitle}" FontSize="26" FontWeight="Bold" Foreground="#FFD87A"
+                                               HorizontalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock Text="大屏预览（自动 Cover 适配任意分辨率）" FontSize="11" Foreground="#FFE3A3"
+                                           VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,10,12"/>
+                            </Grid>
+                        </Border>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="120"/><ColumnDefinition Width="280"/><ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="深红遮罩强度" Style="{StaticResource FormLabel}" VerticalAlignment="Center"/>
+                            <Slider Grid.Column="1" Minimum="0" Maximum="0.8" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                    Value="{Binding ThemeOverlayOpacity}" VerticalAlignment="Center"/>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                <TextBlock Text="{Binding ThemeOverlayOpacity, StringFormat='{}{0:0.00}'}"
+                                           Style="{StaticResource StatusText}" VerticalAlignment="Center"/>
+                                <Button Content="打开主题背景文件夹" Style="{StaticResource FestiveButton}"
+                                        Command="{Binding OpenThemeFolderCommand}" Margin="14,0,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <Border Background="#66000C" BorderBrush="#C9964A" BorderThickness="1" CornerRadius="6" Padding="10,8">
+                            <StackPanel>
+                                <TextBlock Text="{Binding ThemeStatus}" Style="{StaticResource StatusText}" Margin="0,0,0,4"/>
+                                <TextBlock Style="{StaticResource BodyText}"
+                                           Text="将图片放入程序目录「主题背景」文件夹即可自动生效，也可点击「浏览…」指定任意图片。自定义背景按 Cover 规则等比铺满，不同分辨率屏幕均无黑边、无拉伸变形；喜庆粒子与灯笼动画继续保留，遮罩强度可调以保证金色文字清晰。"/>
+                                <TextBlock Text="{Binding ThemeDirectory}" Style="{StaticResource BodyText}" FontSize="11.5" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- ===== 背景音乐与自动加载 ===== -->
+                <Border Style="{StaticResource GroupCard}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M6,0 L12,6 L6,12 L0,6 Z" Fill="#FFD87A" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="背景音乐与自动加载素材" Style="{StaticResource GroupTitle}"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Height="1" Background="{StaticResource GoldLine}" Opacity="0.45" Margin="12,0,0,0"/>
+                        </Grid>
+
+                        <Border Background="#66000C" BorderBrush="#C9964A" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="程序启动时自动在所在目录生成「背景音乐」「人员信息」文件夹，用户放入素材即自动加载："
+                                           Style="{StaticResource BodyText}" Margin="0,0,0,5"/>
+                                <TextBlock Text="{Binding AutoLoadSummary}" Style="{StaticResource StatusText}" Margin="0,0,0,3"/>
+                                <TextBlock Text="{Binding PeopleDirectory}" Style="{StaticResource BodyText}" FontSize="11.5"/>
+                                <TextBlock Text="{Binding MusicDirectory}" Style="{StaticResource BodyText}" FontSize="11.5"/>
+                            </StackPanel>
+                        </Border>
+
+                        <WrapPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <CheckBox Content="启用背景音乐（默认关闭，可选择性启用，循环播放）" IsChecked="{Binding MusicEnabled}"
+                                      VerticalAlignment="Center" Margin="0,0,20,6"/>
+                            <TextBlock Text="音量" Style="{StaticResource FormLabel}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <Slider Width="140" Minimum="0" Maximum="1" Value="{Binding MusicVolume}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <Button Content="开/关" Style="{StaticResource PrimaryButton}" Command="{Binding MusicToggleCommand}" Margin="0,0,8,6"/>
+                            <Button Content="重新扫描音乐" Style="{StaticResource FestiveButton}" Command="{Binding RefreshMusicCommand}" Margin="0,0,8,6"/>
+                            <Button Content="打开背景音乐文件夹" Style="{StaticResource GhostButton}" Command="{Binding OpenMusicFolderCommand}" Margin="0,0,8,6"/>
+                            <Button Content="打开人员信息文件夹" Style="{StaticResource GhostButton}" Command="{Binding OpenPeopleFolderCommand}" Margin="0,0,0,6"/>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding MusicStatus}" Style="{StaticResource StatusText}" Margin="0,0,0,6"/>
+                        <ListBox ItemsSource="{Binding MusicPlaylist}" Height="80" Background="#FFF8EA" Foreground="#5A0C12"
+                                 BorderBrush="#CFA052" BorderThickness="1"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- ===== 数据备份 / 日志 ===== -->
+                <Border Style="{StaticResource GroupCard}" Margin="0,0,0,4">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M6,0 L12,6 L6,12 L0,6 Z" Fill="#FFD87A" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="数据备份与操作日志" Style="{StaticResource GroupTitle}"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Height="1" Background="{StaticResource GoldLine}" Opacity="0.45" Margin="12,0,0,0"/>
+                        </Grid>
+
+                        <TextBlock Text="{Binding DatabasePath}" Style="{StaticResource BodyText}" FontSize="11.5" Margin="0,0,0,10"/>
+                        <WrapPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Button Content="导出数据备份 (.db)" Style="{StaticResource PrimaryButton}" Command="{Binding BackupCommand}" Margin="0,0,8,6"/>
+                            <Button Content="导入并恢复备份" Style="{StaticResource DangerButton}" Command="{Binding RestoreCommand}" Margin="0,0,8,6"/>
+                            <Button Content="打开数据目录" Style="{StaticResource GhostButton}" Command="{Binding OpenFolderCommand}" Margin="0,0,8,6"/>
+                            <Button Content="刷新日志" Style="{StaticResource FestiveButton}" Command="{Binding RefreshLogsCommand}" Margin="0,0,0,6"/>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding Status}" Style="{StaticResource StatusText}" Margin="0,0,0,6"/>
+                        <Border Style="{StaticResource DataCard}">
+                            <DataGrid ItemsSource="{Binding Logs}" Height="210" IsReadOnly="True">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="时间" Binding="{Binding CreatedAt}" Width="150"/>
+                                    <DataGridTextColumn Header="操作" Binding="{Binding Action}" Width="130"/>
+                                    <DataGridTextColumn Header="详情" Binding="{Binding Detail}" Width="*" MinWidth="140"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

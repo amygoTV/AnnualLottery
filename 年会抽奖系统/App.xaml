@@ -1,0 +1,396 @@
+<Application x:Class="AnnualLottery.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:AnnualLottery.ViewModels"
+             xmlns:views="clr-namespace:AnnualLottery.Views"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <!-- ===== 基础色板：中国红 + 鎏金 ===== -->
+        <SolidColorBrush x:Key="DeepRed" Color="#6B000C"/>
+        <SolidColorBrush x:Key="BrightRed" Color="#B80F24"/>
+        <SolidColorBrush x:Key="Gold" Color="#FFD87A"/>
+        <SolidColorBrush x:Key="GoldDark" Color="#D9A441"/>
+        <SolidColorBrush x:Key="Cream" Color="#FFF6E2"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <LinearGradientBrush x:Key="HeaderGradient" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#940014" Offset="0"/>
+            <GradientStop Color="#70000D" Offset="0.55"/>
+            <GradientStop Color="#8A0012" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="SidebarGradient" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#8E0013" Offset="0"/>
+            <GradientStop Color="#63000C" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="NavActiveGradient" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#E6273E" Offset="0"/>
+            <GradientStop Color="#C6142B" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="CardGradient" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#9B0719" Offset="0"/>
+            <GradientStop Color="#7C0312" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="GoldLine" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#E6B55E" Offset="0"/>
+            <GradientStop Color="#FFE3A3" Offset="0.45"/>
+            <GradientStop Color="#E6B55E" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="ButtonRedGradient" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#D31A31" Offset="0"/>
+            <GradientStop Color="#AA0C20" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="ButtonGoldGradient" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#FFE49B" Offset="0"/>
+            <GradientStop Color="#EBB854" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="ButtonDangerGradient" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#8B1120" Offset="0"/>
+            <GradientStop Color="#640711" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="TableHeaderGradient" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#A30D21" Offset="0"/>
+            <GradientStop Color="#7C0616" Offset="1"/>
+        </LinearGradientBrush>
+
+        <!-- ===== 统一按钮：红金渐变 + 悬停发光 ===== -->
+        <Style x:Key="FestiveButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource ButtonRedGradient}"/>
+            <Setter Property="Foreground" Value="#FFF0C8"/>
+            <Setter Property="BorderBrush" Value="#ECC070"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="13,6"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#E02840"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#FFE5A8"/>
+                                <Setter TargetName="bd" Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect Color="#FFD87A" BlurRadius="8" ShadowDepth="0" Opacity="0.55"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#8A0818"/>
+                                <Setter TargetName="bd" Property="Effect" Value="{x:Null}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 主操作按钮：鎏金实底 + 深红字 -->
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource FestiveButton}">
+            <Setter Property="Background" Value="{StaticResource ButtonGoldGradient}"/>
+            <Setter Property="Foreground" Value="#6B000C"/>
+            <Setter Property="BorderBrush" Value="#FFF0C4"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="16,7"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#FFF0B4"/>
+                                <Setter TargetName="bd" Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect Color="#FFD87A" BlurRadius="10" ShadowDepth="0" Opacity="0.75"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#D9A441"/>
+                                <Setter TargetName="bd" Property="Effect" Value="{x:Null}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 次要按钮：低对比半透明 -->
+        <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource FestiveButton}">
+            <Setter Property="Background" Value="#990B1B"/>
+            <Setter Property="Foreground" Value="#F3D7A4"/>
+            <Setter Property="BorderBrush" Value="#B98D4B"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+        </Style>
+
+        <!-- 危险操作：删除 / 重置 / 弃奖 -->
+        <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource FestiveButton}">
+            <Setter Property="Background" Value="{StaticResource ButtonDangerGradient}"/>
+            <Setter Property="Foreground" Value="#FFD9C9"/>
+            <Setter Property="BorderBrush" Value="#D98B76"/>
+        </Style>
+
+        <Style x:Key="NavButton" TargetType="Button" BasedOn="{StaticResource FestiveButton}">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Padding" Value="14,12"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Background" Value="#9E0B1E"/>
+        </Style>
+
+        <!-- ===== 左侧旧式红色导航项：金色指示条 + 悬停与选中态 ===== -->
+        <Style x:Key="NavToggle" TargetType="RadioButton">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#FFE7BA"/>
+            <Setter Property="BorderBrush" Value="#B47A3E"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="12,13,10,13"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="4"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="bar" Grid.Column="0" Background="Transparent" CornerRadius="2" Margin="0,2"/>
+                                <ContentPresenter Grid.Column="1" Margin="10,0,6,0"
+                                                  HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                                <Path x:Name="arrow" Grid.Column="2" Data="M0,0 L5,5 L0,10 Z"
+                                      Fill="#FFE3A3" VerticalAlignment="Center" Margin="0,0,4,0"
+                                      Opacity="0" RenderTransformOrigin="0.5,0.5"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#A70F22"/>
+                                <Setter Property="Foreground" Value="#FFF6E2"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource NavActiveGradient}"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#F0C36D"/>
+                                <Setter TargetName="bar" Property="Background" Value="#FFE3A3"/>
+                                <Setter TargetName="arrow" Property="Opacity" Value="1"/>
+                                <Setter Property="Foreground" Value="#FFF8EA"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ===== 表单控件 ===== -->
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#FFF8EA"/>
+            <Setter Property="Foreground" Value="#5A0C12"/>
+            <Setter Property="BorderBrush" Value="#CFA052"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4" SnapsToDevicePixels="True">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="0" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#FFD87A"/>
+                                <Setter TargetName="bd" Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect Color="#FFD87A" BlurRadius="5" ShadowDepth="0" Opacity="0.5"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Background" Value="#FFF8EA"/>
+            <Setter Property="Foreground" Value="#5A0C12"/>
+            <Setter Property="BorderBrush" Value="#CFA052"/>
+            <Setter Property="Padding" Value="6,4"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#FFE7BA"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style TargetType="Slider">
+            <Setter Property="Foreground" Value="#FFD87A"/>
+        </Style>
+
+        <!-- ===== 表格：深红表头 + 柔和米色行 + 细金线 ===== -->
+        <Style TargetType="DataGrid">
+            <Setter Property="Background" Value="#FFF8EA"/>
+            <Setter Property="RowBackground" Value="#FFFBF2"/>
+            <Setter Property="AlternatingRowBackground" Value="#FBEBD6"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="AutoGenerateColumns" Value="False"/>
+            <Setter Property="SelectionMode" Value="Single"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#EAD0AA"/>
+            <Setter Property="VerticalGridLinesBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="#4A1010"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="RowHeight" Value="32"/>
+            <Setter Property="ColumnHeaderHeight" Value="34"/>
+            <Setter Property="ColumnHeaderStyle">
+                <Setter.Value>
+                    <Style TargetType="DataGridColumnHeader">
+                        <Setter Property="Background" Value="{StaticResource TableHeaderGradient}"/>
+                        <Setter Property="Foreground" Value="#FFE9BC"/>
+                        <Setter Property="FontWeight" Value="Bold"/>
+                        <Setter Property="FontSize" Value="12.5"/>
+                        <Setter Property="Padding" Value="10,4"/>
+                        <Setter Property="BorderBrush" Value="#E6B55E"/>
+                        <Setter Property="BorderThickness" Value="0,0,1,0"/>
+                        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                        <Setter Property="VerticalContentAlignment" Value="Center"/>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="CellStyle">
+                <Setter.Value>
+                    <Style TargetType="DataGridCell">
+                        <Setter Property="BorderThickness" Value="0"/>
+                        <Setter Property="Padding" Value="8,2"/>
+                        <Setter Property="VerticalAlignment" Value="Center"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#F8D49A"/>
+                                <Setter Property="Foreground" Value="#5A000A"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ===== 设置中心通用版式组件 ===== -->
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="23"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#FFE09A"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
+        </Style>
+
+        <Style x:Key="FormLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FFE7BA"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="BodyText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#F5DCB4"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+
+        <Style x:Key="StatusText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FFD87A"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="GroupCard" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource CardGradient}"/>
+            <Setter Property="BorderBrush" Value="#D9A441"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="16,14"/>
+            <Setter Property="Margin" Value="0,0,0,14"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#2B0005" BlurRadius="10" ShadowDepth="3" Opacity="0.35"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ToolBarPanel" TargetType="Border">
+            <Setter Property="Background" Value="#66000C"/>
+            <Setter Property="BorderBrush" Value="#C9964A"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="10,10,10,2"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+
+        <Style x:Key="DataCard" TargetType="Border">
+            <Setter Property="Background" Value="#FFF8EA"/>
+            <Setter Property="BorderBrush" Value="#D9A441"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="2"/>
+            <Setter Property="ClipToBounds" Value="True"/>
+        </Style>
+
+        <Style x:Key="StatusBanner" TargetType="Border">
+            <Setter Property="Background" Value="#7A000F"/>
+            <Setter Property="BorderBrush" Value="#C9964A"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="12,7"/>
+            <Setter Property="Margin" Value="0,10,0,0"/>
+        </Style>
+
+        <!-- 分组卡片标题：金色菱形 + 文字 + 延伸金线 -->
+        <Style x:Key="GroupTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#FFE09A"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <DataTemplate DataType="{x:Type vm:EmployeeViewModel}">
+            <views:EmployeeView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:PrizeViewModel}">
+            <views:PrizeView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DrawViewModel}">
+            <views:DrawView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:RecordViewModel}">
+            <views:RecordView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+            <views:SettingsView/>
+        </DataTemplate>
+    </Application.Resources>
+</Application>

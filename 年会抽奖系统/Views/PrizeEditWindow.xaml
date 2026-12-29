@@ -1,0 +1,180 @@
+<Window x:Class="AnnualLottery.Views.PrizeEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="奖项信息" Width="580" Height="1120" WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Icon="pack://siteoforigin:,,,/年会抽奖系统.ico"
+        Background="#6B000C">
+    <Window.Resources>
+        <LinearGradientBrush x:Key="CutoutPreviewRed" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#B8001B" Offset="0"/>
+            <GradientStop Color="#760010" Offset="1"/>
+        </LinearGradientBrush>
+    </Window.Resources>
+    <Viewbox Stretch="Uniform">
+    <Grid Width="580" Height="1120" Background="#6B000C">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{StaticResource HeaderGradient}" BorderBrush="{StaticResource GoldLine}" BorderThickness="0,0,0,1.5" Padding="18,11">
+            <StackPanel Orientation="Horizontal">
+                <Path Data="M7,0 L14,7 L7,14 L0,7 Z" Fill="#FFD87A" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBlock Text="奖项信息" FontSize="17" FontWeight="Bold" Foreground="#FFE3A3" VerticalAlignment="Center"/>
+                <TextBlock Text="PRIZE CONFIGURATION" FontSize="10" Foreground="#D9A86A" VerticalAlignment="Center" Margin="10,4,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="14,14,8,0">
+            <StackPanel>
+                <Border Style="{StaticResource GroupCard}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M6,0 L12,6 L6,12 L0,6 Z" Fill="#FFD87A" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="基础参数" Style="{StaticResource GroupTitle}"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Height="1" Background="{StaticResource GoldLine}" Opacity="0.45" Margin="12,0,0,0"/>
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="145"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="38"/><RowDefinition Height="38"/><RowDefinition Height="38"/>
+                                <RowDefinition Height="38"/><RowDefinition Height="38"/><RowDefinition Height="38"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="奖项名称 *" Style="{StaticResource FormLabel}"/>
+                            <TextBox x:Name="TxtName" Grid.Row="0" Grid.Column="1" Margin="0,4"/>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="抽取总人数 *" Style="{StaticResource FormLabel}"/>
+                            <TextBox x:Name="TxtCount" Grid.Row="1" Grid.Column="1" Margin="0,4"/>
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="每次抽取人数" Style="{StaticResource FormLabel}"/>
+                            <TextBox x:Name="TxtBatch" Grid.Row="2" Grid.Column="1" Margin="0,4"/>
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="奖项级别" Style="{StaticResource FormLabel}"/>
+                            <TextBox x:Name="TxtLevel" Grid.Row="3" Grid.Column="1" Margin="0,4"/>
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="抽取轮次" Style="{StaticResource FormLabel}"/>
+                            <TextBox x:Name="TxtRounds" Grid.Row="4" Grid.Column="1" Margin="0,4"/>
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="抽奖方式" Style="{StaticResource FormLabel}"/>
+                            <ComboBox x:Name="CboDrawMode" Grid.Row="5" Grid.Column="1" Margin="0,4" SelectedIndex="0">
+                                <ComboBoxItem Content="跟随全局（系统设置）"/><ComboBoxItem Content="照片墙抽奖"/>
+                                <ComboBoxItem Content="编号滚动抽奖"/><ComboBoxItem Content="名单滚动抽奖"/>
+                            </ComboBox>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource GroupCard}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M6,0 L12,6 L6,12 L0,6 Z" Fill="#FFD87A" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="滚动与中奖规则" Style="{StaticResource GroupTitle}"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Height="1" Background="{StaticResource GoldLine}" Opacity="0.45" Margin="12,0,0,0"/>
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="145"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="38"/><RowDefinition Height="38"/><RowDefinition Height="38"/>
+                                <RowDefinition Height="38"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="照片墙滚动模式" Style="{StaticResource FormLabel}"/>
+                            <ComboBox x:Name="CboScrollMode" Grid.Row="0" Grid.Column="1" Margin="0,4" SelectedIndex="0">
+                                <ComboBoxItem Content="跟随全局"/><ComboBoxItem Content="横向滚动"/><ComboBoxItem Content="纵向滚动"/>
+                                <ComboBoxItem Content="中央轮播"/><ComboBoxItem Content="随机漂浮"/><ComboBoxItem Content="球面环绕(3D)"/>
+                                <ComboBoxItem Content="环形旋转"/><ComboBoxItem Content="隧道推进"/><ComboBoxItem Content="翻转矩阵"/>
+                                <ComboBoxItem Content="弹幕飞入"/>
+                            </ComboBox>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="工号位数（编号模式）" Style="{StaticResource FormLabel}"/>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,4">
+                                <CheckBox x:Name="ChkDigitsFollowGlobal" Content="跟随系统设置" IsChecked="True"
+                                          Foreground="#FFE7BA" FontSize="12" VerticalAlignment="Center"
+                                          Checked="DigitsFollowChanged" Unchecked="DigitsFollowChanged"/>
+                                <TextBox x:Name="TxtDigits" Width="72" Margin="14,0,0,0" IsEnabled="False" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="启用该奖项" Style="{StaticResource FormLabel}"/>
+                            <CheckBox x:Name="ChkActive" Grid.Row="2" Grid.Column="1" IsChecked="True" VerticalAlignment="Center" Margin="0,4"/>
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="允许重复中奖" Style="{StaticResource FormLabel}"/>
+                            <CheckBox x:Name="ChkRepeat" Grid.Row="3" Grid.Column="1" VerticalAlignment="Center" Margin="0,4"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource GroupCard}" Margin="0,0,0,4">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M6,0 L12,6 L6,12 L0,6 Z" Fill="#FFD87A" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="奖品与素材" Style="{StaticResource GroupTitle}"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Height="1" Background="{StaticResource GoldLine}" Opacity="0.45" Margin="12,0,0,0"/>
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="145"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="38"/><RowDefinition Height="38"/><RowDefinition Height="38"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="奖品说明" Style="{StaticResource FormLabel}"/>
+                            <TextBox x:Name="TxtDesc" Grid.Row="0" Grid.Column="1" Margin="0,4"/>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="奖品素材图" Style="{StaticResource FormLabel}"/>
+                            <DockPanel Grid.Row="1" Grid.Column="1" Margin="0,4">
+                                <Button DockPanel.Dock="Right" Content="浏览…" Style="{StaticResource GhostButton}" Click="BrowsePrizeImage" Margin="6,0,0,0"/>
+                                <TextBox x:Name="TxtPrizeImage"/>
+                            </DockPanel>
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="中奖照片目录" Style="{StaticResource FormLabel}"/>
+                            <TextBox x:Name="TxtPhotoFolder" Grid.Row="2" Grid.Column="1" Margin="0,4"/>
+                        </Grid>
+
+                        <!-- 白底抠图阈值实时预览：左侧原图，右侧红底大屏效果 -->
+                        <Border Margin="0,12,0,4" Background="#7A0011" BorderBrush="#E6B55E"
+                                BorderThickness="1" CornerRadius="8" Padding="10">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <TextBlock Text="白底抠图阈值 · 实时预览" Style="{StaticResource GroupTitle}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="数值越小抠得越多 · 越大越保守" FontSize="10.5" Foreground="#E6C28A"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                        <TextBlock Text="原图" FontSize="11.5" Foreground="#FFE3A3" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                        <Border Height="168" Background="#FFF8EA" BorderBrush="#C9964A" BorderThickness="1" CornerRadius="6">
+                                            <Image x:Name="ImgOriginal" Stretch="Uniform" Margin="4"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                        <TextBlock Text="大屏抠图效果" FontSize="11.5" Foreground="#FFE3A3" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                        <Border Height="168" Background="{StaticResource CutoutPreviewRed}"
+                                                BorderBrush="#FFD87A" BorderThickness="1.5" CornerRadius="6">
+                                            <Image x:Name="ImgCutout" Stretch="Uniform" Margin="4"/>
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+                                <CheckBox x:Name="ChkAutoCutout" Content="自动阈值（推荐，过抠保护）" IsChecked="True"
+                                          Foreground="#FFE7BA" FontSize="12" Margin="0,10,0,4"
+                                          Checked="AutoCutoutChanged" Unchecked="AutoCutoutChanged"/>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Slider x:Name="SldCutout" Width="280" Minimum="180" Maximum="255"
+                                            TickFrequency="1" IsSnapToTickEnabled="True" IsEnabled="False"
+                                            VerticalAlignment="Center" ValueChanged="CutoutChanged"/>
+                                    <TextBlock x:Name="TxtCutoutValue" Text="自动" FontSize="12" FontWeight="Bold"
+                                               Foreground="#FFD87A" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="2" Background="{StaticResource HeaderGradient}" BorderBrush="{StaticResource GoldLine}" BorderThickness="0,1,0,0" Padding="16,10">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="确定" Width="90" Style="{StaticResource PrimaryButton}" Click="OK" Margin="0,0,10,0"/>
+                <Button Content="取消" Width="90" Style="{StaticResource GhostButton}" Click="Cancel"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+    </Viewbox>
+</Window>

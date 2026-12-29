@@ -1,0 +1,19 @@
+<Window x:Class="AnnualLottery.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:AnnualLottery.Controls"
+        Title="年会抽奖系统" Height="1080" Width="1920"
+        Icon="pack://siteoforigin:,,,/年会抽奖系统.ico"
+        WindowStyle="None" ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
+        Background="#6B000C">
+    <!-- 纯全屏抽奖大屏：无 ControlBox、无导航、无任何按钮控件 -->
+    <!-- 背景层铺满整个屏幕，前景 1920x1080 设计画布通过 Viewbox 严格等比缩放居中 -->
+    <Grid>
+        <controls:FestiveBackground x:Name="FestiveBg" AnimationEnabled="True" ParticleCount="55"/>
+        <Viewbox Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Grid Width="1920" Height="1080">
+                <ContentControl Content="{Binding Current}"/>
+            </Grid>
+        </Viewbox>
+    </Grid>
+</Window>

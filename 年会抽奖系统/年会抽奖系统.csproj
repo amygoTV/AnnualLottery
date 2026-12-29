@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>12</LangVersion>
+    <RootNamespace>AnnualLottery</RootNamespace>
+    <AssemblyName>年会抽奖系统</AssemblyName>
+    <ApplicationTitle>年会抽奖系统</ApplicationTitle>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>Resources\年会抽奖系统.ico</ApplicationIcon>
+    <Version>1.1.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.34" />
+    <PackageReference Include="ClosedXML" Version="0.104.2" />
+    <PackageReference Include="CsvHelper" Version="33.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Resources\年会抽奖系统.ico" Link="年会抽奖系统.ico"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- 编译输出即带齐运行时目录，打包安装时可直接包含；程序首次启动也会再次兜底创建 -->
+  <Target Name="EnsureRuntimeFolders" AfterTargets="Build">
+    <MakeDir Directories="$(TargetDir)中奖结果;$(TargetDir)人员信息;$(TargetDir)背景音乐;$(TargetDir)主题背景;$(TargetDir)Data" />
+  </Target>
+  <Target Name="EnsurePublishFolders" AfterTargets="Publish" Condition="'$(PublishDir)' != ''">
+    <MakeDir Directories="$(PublishDir)中奖结果;$(PublishDir)人员信息;$(PublishDir)背景音乐;$(PublishDir)主题背景;$(PublishDir)Data" />
+    <Copy SourceFiles="Resources\年会抽奖系统.ico" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>
