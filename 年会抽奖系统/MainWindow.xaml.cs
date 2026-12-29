@@ -1,4 +1,6 @@
 using System;
+using System.Globalization;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using AnnualLottery.Services;
@@ -29,6 +31,8 @@ namespace AnnualLottery
                 ResizeMode = ResizeMode.NoResize;
                 if (_app.Settings.MusicEnabled && _app.Music.Playlist.Count > 0)
                     Dispatcher.BeginInvoke(new Action(() => _app.Music.Play()));
+                // 启动后台静默检查 GitHub Release（不弹窗、不抢焦点、不干扰现场）
+                AutoCheckUpdateAsync();
             };
             PreviewKeyDown += OnPreviewKeyDown;
             Closed += (s, e) => _app.Db.AddLog("关闭程序", "正常退出");
@@ -91,6 +95,8 @@ namespace AnnualLottery
                 // 键盘焦点停留在窗口层，事件不会路由到 DrawView 内部。
                 if (e.OriginalSource is System.Windows.Controls.TextBox ||
                     e.OriginalSource is System.Windows.Controls.ComboBox) return;
+                // 开始抽奖/跳过展示后收起新版本轻量提示，保证大屏聚焦抽奖
+                _vm.DrawVm.UpdateNoticeText = "";
                 if (_vm.DrawVm.ShowWinnerOverlay)
                 {
                     _vm.DrawVm.DismissOverlayCommand.Execute(null);
@@ -118,6 +124,45 @@ namespace AnnualLottery
             FestiveBg.BackgroundImage = _app.ThemeBackgroundImage;
             FestiveBg.CustomDim = _app.Settings.ThemeOverlayOpacity;
             _vm.DrawVm.NotifyThemeChanged();
+        }
+
+        /// <summary>启动时后台静默检查 GitHub Release：每天最多一次，离线静默忽略，发现新版仅轻量提示</summary>
+        private async void AutoCheckUpdateAsync()
+        {
+            try
+            {
+                await Task.Delay(2500).ConfigureAwait(true);
+                if (!_app.Settings.AutoCheckUpdate) return;
+                string last = _app.Settings.LastUpdateCheckUtc;
+                if (!string.IsNullOrWhiteSpace(last) &&
+                    DateTime.TryParse(last, CultureInfo.InvariantCulture,
+                        DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out DateTime lastUtc) &&
+                    DateTime.UtcNow - lastUtc < TimeSpan.FromHours(20))
+                    return;
+
+                var result = await UpdateService.CheckAsync().ConfigureAwait(true);
+                _app.Settings.LastUpdateCheckUtc = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture);
+                if (!result.Success)
+                {
+                    _app.Db.AddLog("版本检查", "检查失败：" + result.Error);
+                    return;
+                }
+                SettingsViewModel.LastKnownUpdate = result.Latest;
+                _vm.SettingsVm.RefreshUpdateInfo();
+                if (result.Latest.HasUpdate)
+                {
+                    _app.Db.AddLog("版本检查", "发现新版本 v" + result.Latest.Version);
+                    _vm.DrawVm.UpdateNoticeText = "发现新版本 v" + result.Latest.Version + " · Ctrl+S 进入系统设置升级";
+                }
+                else
+                {
+                    _app.Db.AddLog("版本检查", "已是最新版本 v" + result.Latest.Version);
+                }
+            }
+            catch
+            {
+                // 离线、DNS 或网络受限时静默忽略，绝不弹窗打扰现场
+            }
         }
 
         private void OpenSettings()
