@@ -3,8 +3,8 @@
 ## v1.2.0（2026-12-29）
 
 ### 新增
-- **GitHub Release 自动更新**：关联公开仓库 `amygoTV/AnnualLottery` 的 `releases/latest`（`Services/UpdateService.cs`）。启动时每天最多静默检查一次，网络异常静默忽略；发现新版本仅在大屏右下角轻量提示、不弹窗不打断现场，设置中心「系统设置 → 自动更新（GitHub Release）」可查看当前/线上版本、上次检查时间并开关自动检查。
-- **一键下载并静默升级**：设置中心点击「检查更新」（`Ctrl+U`）打开等比缩放的检查更新窗口，展示版本号、发布时间、安装包大小与发行说明；下载后校验文件大小、PE `MZ` 头与 GitHub `digest` 的 SHA-256，确认后通过系统自带 PowerShell 等待主程序退出 → 静默执行 NSIS 安装 → 自动重启，全程零外部依赖、无需目标电脑配置 GitHub 凭据。
+- **GitHub Release 自动更新与「05 检查更新」侧边栏**：关联公开仓库 `amygoTV/AnnualLottery` 的 `releases/latest`（`Services/UpdateService.cs`）。设置中心左侧红色导航栏新增第 5 项「检查更新」（`Ctrl+5` / `Ctrl+U`），集中展示当前/线上版本、发布时间、安装包大小、自动检查开关、上次检查时间与发行说明；启动时每天最多静默检查一次，网络异常静默忽略，发现新版本仅在大屏右下角轻量提示、不弹窗不打断现场。
+- **一键下载并静默升级**：在「检查更新」侧边栏点击「立即下载并安装」，下载后校验文件大小、PE `MZ` 头与 GitHub `digest` 的 SHA-256，确认后通过系统自带 PowerShell 等待主程序退出 → 静默执行 NSIS 安装 → 自动重启，全程零外部依赖、无需目标电脑配置 GitHub 凭据。
 - **自动更新设置与日志**：新增 `AppSettingsService.AutoCheckUpdate`（默认开启）与 `LastUpdateCheckUtc`（限频），版本检查结果写入操作日志；设置中心可直接跳转 GitHub 发布页或手动检查。
 
 ## v1.1.0（2026-12-29）
