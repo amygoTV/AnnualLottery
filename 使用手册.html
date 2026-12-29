@@ -91,7 +91,8 @@ footer{text-align:center;color:#f0d6ae;font-size:13px;padding:20px}
 <tr><td><code>Alt + 1 ~ 9</code></td><td>切换九种照片墙滚动模式（含单排横向、单列纵向、中央轮播）</td></tr>
 <tr><td><code>Esc</code></td><td>关闭设置中心或跳过中奖展示</td></tr>
 <tr><td><code>Ctrl + Z</code></td><td>重置全部抽奖结果（两次确认；抽奖中/展示中禁用）</td></tr>
-<tr><td><code>Ctrl + 1 ~ 4</code></td><td>在设置中心内切换「系统设置 / 奖项设置 / 员工管理 / 中奖记录」</td></tr>
+<tr><td><code>Ctrl + 1 ~ 5</code></td><td>在设置中心内切换「员工管理 / 奖项设置 / 中奖记录 / 系统设置 / 检查更新」</td></tr>
+<tr><td><code>Ctrl + U</code></td><td>在设置中心内快速进入「检查更新」侧边栏</td></tr>
 </table>
 </section>
 
@@ -158,9 +159,9 @@ footer{text-align:center;color:#f0d6ae;font-size:13px;padding:20px}
 <h2>八、自动更新（GitHub Release）</h2>
 <p>程序内置自动更新，关联公开仓库 <code>amygoTV/AnnualLottery</code> 的 <code>releases/latest</code>，<b>目标电脑无需 GitHub 账号、无需访问令牌</b>。</p>
 <ul>
-  <li><b>静默自动检查</b>：在「系统设置 → 自动更新（GitHub Release）」勾选「启动自动检查」（默认开启）。启动后延迟 2.5 秒在后台检查，每 20 小时最多一次；离线或网络不通时静默忽略、只写操作日志，<b>不弹窗、不打断抽奖现场</b>。</li>
+  <li><b>静默自动检查</b>：在设置中心左侧红色导航栏「05 检查更新」页勾选「启动时自动静默检查」（默认开启）。启动后延迟 2.5 秒在后台检查，每 20 小时最多一次；离线或网络不通时静默忽略、只写操作日志，<b>不弹窗、不打断抽奖现场</b>。</li>
   <li><b>新版本提示</b>：发现新版本时，仅在大屏右下角显示一行轻量金色提示「发现新版本 vX.Y.Z · Ctrl+S 进入系统设置升级」；按空格/回车开始抽奖后自动收起。</li>
-  <li><b>手动检查与升级</b>：按 <code>Ctrl+S</code> 进入「系统设置」，点击「检查更新 (Ctrl+U)」打开更新窗口，可查看当前版本、线上版本、发布时间、安装包大小与本版发行说明，也可直接「前往 GitHub 发布页」。</li>
+  <li><b>侧边栏手动检查</b>：按 <code>Ctrl+S</code> 呼出设置中心，点击左侧红色导航栏「05 检查更新」（或按 <code>Ctrl+5</code> / <code>Ctrl+U</code>），即可查看当前版本、线上版本、发布时间、安装包大小与本版发行说明，也可直接「前往 GitHub 发布页」。</li>
   <li><b>下载与安装</b>：点「立即下载并安装」后下载安装包并逐项校验文件大小、Windows 可执行头与 SHA-256；二次确认后程序退出 → 自动静默安装 → 自动重启。安装期间若出现 Windows 用户账户控制（UAC）提示，请点击「是」。</li>
   <li><b>升级前必做</b>：先备份 <code>中奖结果/</code>、<code>Data/lottery.db</code> 与 <code>人员信息/</code>；更新会覆盖程序文件，但正常不会清除您的数据目录。</li>
 </ul>
