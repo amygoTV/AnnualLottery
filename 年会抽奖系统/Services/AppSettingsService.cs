@@ -113,6 +113,10 @@ namespace AnnualLottery.Services
             }
             set { Set("ThemeOverlayOpacity", Math.Max(0, Math.Min(0.85, value)).ToString("0.00", CultureInfo.InvariantCulture)); }
         }
+        /// <summary>启动时自动静默检查 GitHub Release 新版本（默认开启，仅状态条提示不弹窗）</summary>
+        public bool AutoCheckUpdate { get { return Get("AutoCheckUpdate", "true") == "true"; } set { Set("AutoCheckUpdate", value ? "true" : "false"); } }
+        /// <summary>上次自动检查更新的 UTC 时间（用于限频：每天最多一次）</summary>
+        public string LastUpdateCheckUtc { get { return Get("LastUpdateCheckUtc", ""); } set { Set("LastUpdateCheckUtc", value ?? ""); } }
 
         /// <summary>批量保存并写日志</summary>
         public void SaveAll(string company, string title, bool allowRepeat, int animMs, int showSec,
@@ -120,7 +124,7 @@ namespace AnnualLottery.Services
                             NumberPoolSource poolSource, bool animEnabled, int particleCount, string formatHint,
                             bool musicEnabled, double musicVolume,
                             double slowSpeed, double fastSpeed, int autoDrawSeconds,
-                            string themeBackgroundPath, double themeOverlayOpacity)
+                            string themeBackgroundPath, double themeOverlayOpacity, bool autoCheckUpdate)
         {
             CompanyName = company;
             EventTitle = title;
@@ -141,6 +145,7 @@ namespace AnnualLottery.Services
             AutoDrawSeconds = autoDrawSeconds;
             ThemeBackgroundPath = themeBackgroundPath;
             ThemeOverlayOpacity = themeOverlayOpacity;
+            AutoCheckUpdate = autoCheckUpdate;
         }
     }
 }
