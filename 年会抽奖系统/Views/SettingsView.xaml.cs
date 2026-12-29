@@ -1,10 +1,7 @@
 using System;
-using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using AnnualLottery.Models;
-using AnnualLottery.Services;
 using AnnualLottery.ViewModels;
 
 namespace AnnualLottery.Views
@@ -18,39 +15,13 @@ namespace AnnualLottery.Views
         {
             InitializeComponent();
             DataContextChanged += (s, e) => Bind(e.NewValue as SettingsViewModel);
-            PreviewKeyDown += OnPreviewKeyDown;
         }
 
-        /// <summary>系统设置快捷键：Ctrl+Enter 保存（Ctrl+S 专用于呼出设置中心）、Ctrl+B 备份、Ctrl+Shift+B 恢复备份</summary>
-        private void OnPreviewKeyDown(object sender, KeyEventArgs e)
+        /// <summary>快捷键 Ctrl+Enter 保存系统设置（先同步文本框数值）</summary>
+        public void SyncAndSave()
         {
-            if (_vm == null) return;
-            var mods = Keyboard.Modifiers;
-            RelayCommand cmd = null;
-            if (mods == ModifierKeys.Control && e.Key == Key.Enter)
-            {
-                SaveClick(this, new RoutedEventArgs());
-                e.Handled = true;
-                return;
-            }
-            if (mods == ModifierKeys.Control && e.Key == Key.B) cmd = _vm.BackupCommand;
-            else if (mods == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.B) cmd = _vm.RestoreCommand;
-            if (cmd != null && cmd.CanExecute(null))
-            {
-                cmd.Execute(null);
-                e.Handled = true;
-            }
-            else if (mods == ModifierKeys.Control && e.Key == Key.U)
-            {
-                // Ctrl+U 快速进入左侧导航栏「检查更新」页（仅设置中心内生效，不与大屏快捷键冲突）
-                _vm.RequestUpdateSection();
-                e.Handled = true;
-            }
-        }
-
-        private void OpenReleasesPage(object sender, RoutedEventArgs e)
-        {
-            UpdateService.OpenReleasePage();
+            SyncNumbers();
+            _vm?.SaveCommand.Execute(null);
         }
 
         private void Bind(SettingsViewModel vm)
